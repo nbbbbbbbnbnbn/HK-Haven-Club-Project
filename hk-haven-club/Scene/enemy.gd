@@ -11,7 +11,7 @@ var tutorialEnemyPos = Vector2(27635.0, 1369.0)
 func _ready() -> void:
 	# Automatically add every spawned ant to the "enemies" group
 	add_to_group("enemies")
-	position = tutorialEnemyPos
+	# position = tutorialEnemyPos
 
 func _physics_process(delta: float) -> void:
 	if player.reset:
@@ -47,6 +47,9 @@ func take_damage(amount: float) -> void:
 	print("Enemy took ", amount, " damage! Remaining health: ", health)
 	
 	if health <= 0:
+		var main_node = get_tree().current_scene
+		if main_node and main_node.has_method("register_gain"):
+			main_node.register_gain(10)
 		# Turn completely red upon death
 		modulate = Color(1.0, 0.0, 0.0)
 		

@@ -298,10 +298,11 @@ tile_map_data = PackedByteArray("AAA0AFcAAAAGAAAAAAAAAAcAAAAGAAAAAAABAAcAAAAGAAA
 tile_set = SubResource("TileSet_sblpm")
 
 [node name="Player" parent="." instance=ExtResource("2_r34rm")]
-position = Vector2(-645, 215.00002)
+position = Vector2(26478, 1343.0001)
+tutorial_respawn_pos = Vector2(26478, 1343)
 
 [node name="Enemy" parent="." groups=["enemies"] instance=ExtResource("3_r34rm")]
-position = Vector2(382, 552)
+position = Vector2(27635, 1369)
 
 [node name="SpawnTimer" type="Timer" parent="."]
 
@@ -406,6 +407,29 @@ text = "now just survive
 
 have fun"
 
+[node name="Score and Highscore" type="Control" parent="CanvasLayer/Control"]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Score" type="Label" parent="CanvasLayer/Control/Score and Highscore"]
+layout_mode = 0
+offset_left = 1264.0
+offset_top = 182.0
+offset_right = 1320.0
+offset_bottom = 205.0
+scale = Vector2(5.6023107, 5.6023107)
+text = "Score   "
+
+[node name="High Score" type="Label" parent="CanvasLayer/Control/Score and Highscore"]
+layout_mode = 0
+offset_left = 1194.0
+offset_top = 308.0
+offset_right = 1289.0
+offset_bottom = 331.0
+scale = Vector2(4.9365244, 4.9365244)
+text = "High Score   "
+
 [node name="Menu" type="Control" parent="CanvasLayer"]
 visible = false
 layout_mode = 3
@@ -416,7 +440,7 @@ offset_bottom = 40.0
 [node name="Menu background" type="Sprite2D" parent="CanvasLayer/Menu"]
 z_index = 14
 position = Vector2(1460.3431, 815.67145)
-scale = Vector2(22.61964, 25.104012)
+scale = Vector2(23.83866, 26.456917)
 texture = ExtResource("9_3pt4j")
 
 [node name="Button" type="Button" parent="CanvasLayer/Menu"]
@@ -445,12 +469,12 @@ scale = Vector2(4.0455003, 4.0455003)
 text = "A/D to move"
 
 [node name="Label2" type="Label" parent="Tutorial Stuff"]
-offset_left = -1547.0
-offset_top = 156.0
-offset_right = -1384.0
-offset_bottom = 179.0
+offset_left = -1362.0
+offset_top = 176.0
+offset_right = -1166.0
+offset_bottom = 199.0
 scale = Vector2(3.4974794, 3.4974794)
-text = "Hold space while moving to curl up"
+text = "Press space to toggle curl"
 
 [node name="Label3" type="Label" parent="Tutorial Stuff"]
 offset_left = -453.0
@@ -462,6 +486,14 @@ text = "while curled up hold click in direction
 to body slam in the direction"
 
 [node name="Label4" type="Label" parent="Tutorial Stuff"]
+offset_left = 608.0
+offset_top = 453.0
+offset_right = 1121.0
+offset_bottom = 502.0
+scale = Vector2(3.1572158, 3.1572158)
+text = "the sugar bar is your health"
+
+[node name="Label5" type="Label" parent="Tutorial Stuff"]
 offset_left = 1729.0
 offset_top = 256.0
 offset_right = 2242.0
@@ -478,15 +510,6 @@ offset_bottom = 493.0
 scale = Vector2(2.0650914, 2.0650914)
 text = "curl up to do damage, high speed = high damage,
 only able to eat sugar when uncurled"
-
-[node name="Label5" type="Label" parent="Tutorial Stuff"]
-offset_left = 608.0
-offset_top = 453.0
-offset_right = 1121.0
-offset_bottom = 502.0
-scale = Vector2(3.1572158, 3.1572158)
-text = "the sugar bar is your health 
-and constantly drains"
 
 [connection signal="timeout" from="SpawnTimer" to="." method="_on_spawn_timer_timeout"]
 [connection signal="button_down" from="CanvasLayer/Control/Game over screen/retry" to="." method="_on_retry_button_down"]

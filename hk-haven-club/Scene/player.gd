@@ -3,7 +3,9 @@ extends CharacterBody2D
 @export var walk_speed: float = 300.0          # Walk speed is 300
 @export var min_launch_power: float = 300.0  # Minimum launch speed on a quick click
 @export var max_launch_power: float = 1500.0 # Maximum launch speed cap
+@export var launch_power_cap: float = 4500.0 # Hard ceiling for chained bounce boosts
 @export var charge_speed: float = 1200.0     # How fast the power builds up while holding click
+@export var charge_speed_cap: float = 3600.0 # Hard ceiling for chained charge speed boosts
 @export var roll_friction: float = 100.0     # Lowered friction so it keeps momentum longer
 @export var roll_acceleration: float = 1900.0 # Much higher acceleration for faster rolling
 @export var launch_cooldown: float = 5.0     # 5 seconds cooldown for the launch
@@ -20,7 +22,9 @@ extends CharacterBody2D
 @export var knockback_x_power: float = 750.0  # Horizontal knockback so you pop out of dips/swarms
 @export var hit_invuln_duration: float = 0.45 # Brief window to escape ant piles cleanly
 @export var tutorialDone: bool = false
+@export var tutorial_respawn_pos: Vector2 = Vector2(27000.0, 1369.0) # Set to just before tutorial ant
 
+@onready var menu : Control = $"../CanvasLayer/Menu"
 @onready var haveFun: Label = $"../CanvasLayer/Control/HaveFun"
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var arrow: Node2D = $Node2D
@@ -40,6 +44,7 @@ var cooldown_timer: float = 0.0
 var hit_invuln_timer: float = 0.0
 var has_hit_enemy_this_jump: bool = false
 var teleported: bool = false
+var is_tutorial_respawning: bool = false
 var last_facing_dir: float = 1.0
 
 func _ready() -> void:
@@ -56,6 +61,9 @@ func _ready() -> void:
 	cooldown_node.visible = false
 
 func _physics_process(delta: float) -> void:
+	if menu.visible == true:
+		return
+	
 	if hit_invuln_timer > 0.0:
 		hit_invuln_timer -= delta
 
@@ -110,6 +118,7 @@ func _physics_process(delta: float) -> void:
 
 				if launch_bar:
 					launch_bar.visible = true
+					launch_bar.max_value = max_launch_power
 					launch_bar.value = current_launch_power
 
 				velocity = Vector2.ZERO
@@ -173,7 +182,7 @@ func _physics_process(delta: float) -> void:
 		floor_max_angle = deg_to_rad(60.0)
 		move_and_slide()
 	else:
-		gameOverScreen.visible = true
+		gameOverScreen.visible = tutorialDone
 
 func handle_movement_animation() -> void:
 	if not animated_sprite or not animated_sprite.sprite_frames:
@@ -233,13 +242,31 @@ func _resolve_enemy_contact(body: Node2D) -> void:
 	if abs(body.global_position.x - global_position.x) < 4.0:
 		push_dir = -1.0 if last_facing_dir >= 0.0 else 1.0
 
-	if not is_curled and tutorialDone:
-		sugarBar.value -= 20.0
-		velocity.x = push_dir * knockback_x_power
-		velocity.y = min(velocity.y, -450.0)
-		modulate = Color(5.0, 5.0, 5.0)
-		await get_tree().create_timer(0.15).timeout
-		modulate = Color(1.0, 1.0, 1.0)
+	if not is_curled:
+		if not tutorialDone:
+			sugarBar.value -= 20.0
+			modulate = Color(5.0, 5.0, 5.0)
+			await get_tree().create_timer(0.15).timeout
+			modulate = Color(1.0, 1.0, 1.0)
+
+			if sugarBar.value <= 0.0 and not is_tutorial_respawning:
+				is_tutorial_respawning = true
+				sugarBar.value = sugarBar.max_value
+				global_position = tutorial_respawn_pos
+				velocity = Vector2.ZERO
+				is_curled = false
+				is_charging = false
+				hit_invuln_timer = 1.0
+				await get_tree().create_timer(0.3).timeout
+				is_tutorial_respawning = false
+			return
+		else:
+			sugarBar.value -= 20.0
+			velocity.x = push_dir * knockback_x_power
+			velocity.y = min(velocity.y, -450.0)
+			modulate = Color(5.0, 5.0, 5.0)
+			await get_tree().create_timer(0.15).timeout
+			modulate = Color(1.0, 1.0, 1.0)
 
 	print("Hit an enemy! Current speed: ", velocity.length(), " | Is curled: ", is_curled)
 
@@ -252,8 +279,8 @@ func _resolve_enemy_contact(body: Node2D) -> void:
 		velocity.x = push_dir * knockback_x_power
 		velocity.y = bounce_power
 		cooldown_timer = 0.0
-		max_launch_power *= 1.1
-		charge_speed *= 1.1
+		max_launch_power = min(max_launch_power * 1.1, launch_power_cap)
+		charge_speed = min(charge_speed * 1.1, charge_speed_cap)
 
 func havefunFunc() -> void:
 	haveFun.visible = true
@@ -271,3 +298,4 @@ func _on_retry_button_down() -> void:
 	reset = true
 	await get_tree().create_timer(2).timeout
 	reset = false
+	cooldown_timer = 0
