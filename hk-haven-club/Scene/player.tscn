@@ -1,11 +1,11 @@
 [gd_scene load_steps=24 format=3 uid="uid://da7digmk53h28"]
 
-[ext_resource type="Script" uid="uid://4nf8dbmxm5rm" path="res://Scene/player.gd" id="1_y8w33"]
+[ext_resource type="Script" uid="uid://4nf8dbmxm5rm" path="res://Scripts/player.gd" id="1_y8w33"]
 [ext_resource type="Texture2D" uid="uid://dc76padgmyjty" path="res://Assets/roly_poly_left.png" id="2_xa75v"]
 [ext_resource type="Texture2D" uid="uid://2k4741cqfrnt" path="res://Assets/rolypolyRight.png" id="2_y8w33"]
 [ext_resource type="Texture2D" uid="uid://dchynu33u5wep" path="res://Assets/roly_poly_roll_left.png" id="4_58ae2"]
 [ext_resource type="Texture2D" uid="uid://crkshhdgkeira" path="res://Assets/roly_poly_roll_right.png" id="5_ivevv"]
-[ext_resource type="Script" uid="uid://byepm7sg1jr6x" path="res://Scene/progress_bar.gd" id="6_r6jsd"]
+[ext_resource type="Script" uid="uid://byepm7sg1jr6x" path="res://Scripts/progress_bar.gd" id="6_r6jsd"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ivevv"]
 atlas = ExtResource("2_xa75v")

@@ -11,6 +11,9 @@ extends Node2D
 @onready var ui_control: Control = $CanvasLayer/Control
 @onready var score_label: Label = $"CanvasLayer/Control/Score and Highscore/Score"
 @onready var high_score_label: Label = $"CanvasLayer/Control/Score and Highscore/High Score"
+@onready var combo_up : AudioStreamPlayer = $"combo up"
+@onready var game_over_sfx : AudioStreamPlayer = $"game over sfx"
+@onready var bgm : AudioStreamPlayer = $bgm
 
 var score: int = 0
 var high_score: int = 0
@@ -19,6 +22,7 @@ var combo_timer: float = 0.0
 var combo_popup_label: Label
 var combo_base_pos: Vector2 = Vector2(1800.0, 400.0)
 var popup_tween: Tween
+var game_over_sfx_played: bool = false
 
 func _ready() -> void:
 	# Randomize the random number generator seed
@@ -27,13 +31,29 @@ func _ready() -> void:
 	_update_score_ui()
 	start_spawn_timer()
 	menu.visible = true
+	if bgm and bgm.stream:
+		if not bgm.finished.is_connected(bgm.play):
+			bgm.finished.connect(bgm.play)
+		bgm.play()
+	else:
+		push_warning("BGM node or stream is missing!")
 
 
 func _process(delta: float) -> void:
+	
 	if combo_timer > 0.0:
 		combo_timer -= delta
 		if combo_timer <= 0.0:
 			_reset_combo()
+
+	if player and player.tutorialDone and player.sugarBar and player.sugarBar.value <= 0.0:
+		if not game_over_sfx_played:
+			game_over_sfx_played = true
+			game_over_sfx.play()
+	else:
+		if player and player.sugarBar and player.sugarBar.value > 0.0:
+			game_over_sfx_played = false
+	
 
 
 func _setup_combo_popup() -> void:
@@ -49,6 +69,7 @@ func _setup_combo_popup() -> void:
 
 
 func register_gain(base_points: int) -> void:
+	combo_up.play()
 	var gained := base_points * combo_multiplier
 	score += gained
 	if score > high_score:

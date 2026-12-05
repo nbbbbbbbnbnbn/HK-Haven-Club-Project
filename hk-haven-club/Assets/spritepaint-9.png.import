@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bxpw8435a4sj"
-path="res://.godot/imported/spritepaint-8.png-bd30949a4d1592804f2ff2a5a6f43ccf.ctex"
+uid="uid://dhhssvpreird0"
+path="res://.godot/imported/spritepaint-9.png-b6fb7a4ca920c1b76b509e86d320d1f5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Scene/spritepaint-8.png"
-dest_files=["res://.godot/imported/spritepaint-8.png-bd30949a4d1592804f2ff2a5a6f43ccf.ctex"]
+source_file="res://Assets/spritepaint-9.png"
+dest_files=["res://.godot/imported/spritepaint-9.png-b6fb7a4ca920c1b76b509e86d320d1f5.ctex"]
 
 [params]
 

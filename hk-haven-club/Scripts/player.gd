@@ -24,6 +24,9 @@ extends CharacterBody2D
 @export var tutorialDone: bool = false
 @export var tutorial_respawn_pos: Vector2 = Vector2(27000.0, 1369.0) # Set to just before tutorial ant
 
+@onready var player_damaged_sfx : AudioStreamPlayer = $"../player damaged"
+@onready var dash : AudioStreamPlayer = $"../dash"
+@onready var bounce : AudioStreamPlayer = $"../bounce"
 @onready var menu : Control = $"../CanvasLayer/Menu"
 @onready var haveFun: Label = $"../CanvasLayer/Control/HaveFun"
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -61,6 +64,9 @@ func _ready() -> void:
 	cooldown_node.visible = false
 
 func _physics_process(delta: float) -> void:
+	if not tutorialDone and position.y > 3000:
+		position = tutorial_respawn_pos
+	
 	if menu.visible == true:
 		return
 	
@@ -130,6 +136,7 @@ func _physics_process(delta: float) -> void:
 
 				if is_charging:
 					is_charging = false
+					dash.play()
 					var launch_dir = (get_global_mouse_position() - global_position).normalized()
 					velocity = launch_dir * current_launch_power
 					cooldown_node.visible = true
@@ -244,6 +251,7 @@ func _resolve_enemy_contact(body: Node2D) -> void:
 
 	if not is_curled:
 		if not tutorialDone:
+			player_damaged_sfx.play()
 			sugarBar.value -= 20.0
 			modulate = Color(5.0, 5.0, 5.0)
 			await get_tree().create_timer(0.15).timeout
@@ -261,6 +269,7 @@ func _resolve_enemy_contact(body: Node2D) -> void:
 				is_tutorial_respawning = false
 			return
 		else:
+			player_damaged_sfx.play()
 			sugarBar.value -= 20.0
 			velocity.x = push_dir * knockback_x_power
 			velocity.y = min(velocity.y, -450.0)
@@ -271,6 +280,7 @@ func _resolve_enemy_contact(body: Node2D) -> void:
 	print("Hit an enemy! Current speed: ", velocity.length(), " | Is curled: ", is_curled)
 
 	if is_curled or velocity.length() > impact_speed_threshold:
+		bounce.play()
 		if body.has_method("take_damage"):
 			var calculated_damage = max(velocity.length() * 0.1, 15.0)
 			body.take_damage(calculated_damage)

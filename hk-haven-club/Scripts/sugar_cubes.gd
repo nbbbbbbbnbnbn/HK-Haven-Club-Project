@@ -6,6 +6,7 @@ extends Area2D
 @export var flash_speed: float = 12.0
 
 @onready var player: CharacterBody2D = get_node_or_null("../Player")
+@onready var eat_sfx : AudioStreamPlayer = $"../sugar cube eat"
 
 var elapsed_time: float = 0.0
 
@@ -45,6 +46,7 @@ func _on_body_entered(body: Node2D) -> void:
 				bar.value = min(bar.value + sugar_restore_amount, bar.max_value)
 				print("Sugar consumed! Restored ", sugar_restore_amount)
 				target_player.sugarEaten += 1
+				eat_sfx.play()
 				var main_node = get_tree().current_scene
 				if main_node and main_node.has_method("register_gain"):
 					main_node.register_gain(5)
